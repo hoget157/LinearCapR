@@ -119,7 +119,13 @@ inline Float logsumexp(Float x, Float y){
 
 // t[i, j] += score
 inline Float update_sum(Table &t, const int i, const int j, const Float score){
-	return t[j][i] = (t[j].count(i) ? logsumexp(t[j][i], score) : score);
+	auto item = t[j].find(i);
+	if (item != t[j].end()){
+		return item->second = logsumexp(item->second, score);
+	} else {
+		t[j].insert(item, std::make_pair(i, score));
+		return score;
+	}
 }
 
 
@@ -131,7 +137,8 @@ inline Float update_sum(vector<Float> &v, const int i, const Float score){
 
 // returns t[i, j] if exists, else default value
 inline Float get_value(Table &t, const int i, const int j, const Float default_value = -INF){
-	return (t[j].count(i) ? t[j][i] : default_value);
+	auto item = t[j].find(i);
+	return ((item != t[j].end()) ? item->second : default_value);
 }
 
 
@@ -151,5 +158,6 @@ inline void prefix_sum(vector<Float> &v){
 
 // returns whether [i, j] in t
 inline bool contains(const Table &t, const int i, const int j){
-	return t[j].count(i);
+	auto item = t[j].find(i);
+	return item != t[j].end();
 }
